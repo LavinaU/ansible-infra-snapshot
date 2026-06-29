@@ -1,0 +1,28 @@
+- name: Infra Snapshot POC
+  hosts: all
+  gather_facts: yes
+
+  tasks:
+    - name: Check uptime
+      command: uptime
+      register: uptime_result
+      changed_when: false
+
+    - name: Check disk usage
+      command: df -h
+      register: disk_result
+      changed_when: false
+    
+    - name: Save simple report
+      copy:
+        dest: "reports/{{ inventory_hostname }}.txt"
+        content: |
+          Host: {{ inventory_hostname }}
+          OS: {{ ansible_distribution }} {{ ansible_distribution_version }}
+
+          Uptime:
+          {{ uptime_result.stdout }}
+
+          Disk Usage:
+          {{ disk_result.stdout }}
+      delegate_to: localhost
